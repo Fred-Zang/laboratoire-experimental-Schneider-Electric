@@ -1,0 +1,22 @@
+flowchart TD
+ A[Classification Edge en mémoire] --> B[Outil LangChain Core en lecture seule]
+ B --> C{Preuves cohérentes ?}
+ C -->|Non| D[Abstention]
+ C -->|Oui| E[Pause pour validation]
+ E --> F[État conservé]
+ F --> G{Décision humaine simulée}
+ G -->|Approbation| H[Rapport approuvé]
+ G -->|Refus| I[Rapport non approuvé]
+ D --> J[Aucune action OT]
+ H --> J
+ I --> J
+
+ class A,H built;
+ class B,F ai;
+ class J,C,E,D,G,I caution;
+
+classDef built fill:#17352c,stroke:#55be95,color:#dff5ec,stroke-width:1.6px,rx:10,ry:10;
+classDef transport fill:#162c40,stroke:#5f8fc0,color:#e0efff,stroke-width:1.6px,rx:10,ry:10;
+classDef ai fill:#30233f,stroke:#ad88dd,color:#f0e5ff,stroke-width:1.6px,rx:10,ry:10;
+classDef caution fill:#3a2d17,stroke:#d59a45,color:#ffe7bf,stroke-width:1.6px,rx:10,ry:10;
+classDef future fill:#263341,stroke:#8294a8,color:#d6e2ee,stroke-width:1.6px,rx:10,ry:10,stroke-dasharray:5 4;

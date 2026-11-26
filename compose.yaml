@@ -1,0 +1,309 @@
+# Laboratoire local : activer exactement un profil de source via make up / make up-opcua.
+name: laboratoire-edge-ai
+services:
+  broker:
+    image: eclipse-mosquitto:2.0
+    ports:
+    - 127.0.0.1:1883:1883
+    volumes:
+    - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+    healthcheck:
+      test:
+      - CMD
+      - mosquitto_pub
+      - -h
+      - 127.0.0.1
+      - -t
+      - test/health
+      - -m
+      - ok
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  edge:
+    build: .
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.edge.subscriber
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: '1883'
+      EDGE_NODE_ID: EDGE-001
+      LOG_DIR: /app/logs
+      DATA_DIR: /app/data
+      EDGE_EVENT_FILE: /app/data/edge-events.jsonl
+      EDGE_DB_FILE: /app/data/edge-events.sqlite
+      EDGE_MODEL_FILE: /app/ml/model-p05.json
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/logs/docker-edge:/app/logs
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/docker-edge:/app/data
+    - ./data/ml:/app/ml:ro
+    depends_on:
+      broker:
+        condition: service_healthy
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+  simulator:
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.simulator.publisher
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: '1883'
+      SIM_MACHINE_IDS: MOTOR-001,MOTOR-002,PUMP-003
+      SIM_FAULT_MODE: ${SIM_FAULT_MODE:-overheat}
+      SIM_INTERVAL_SECONDS: ${SIM_INTERVAL_SECONDS:-2}
+      LOG_DIR: /app/logs
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/logs/docker-simulator:/app/logs
+    depends_on:
+      broker:
+        condition: service_healthy
+      edge:
+        condition: service_started
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    profiles:
+    - mqtt
+    image: laboratoire-edge-ai:local
+  edge-api:
+    command:
+    - python
+    - -m
+    - uvicorn
+    - industrial_edge_lab.edge.api:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    environment:
+      EDGE_DB_FILE: /app/data/edge-events.sqlite
+      LOG_DIR: /app/logs
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    ports:
+    - 127.0.0.1:8002:8000
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/docker-edge:/app/data
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/logs/docker-edge:/app/logs
+    depends_on:
+      edge:
+        condition: service_started
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',
+        timeout=3).close()
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+  control-plane:
+    command:
+    - python
+    - -m
+    - uvicorn
+    - industrial_edge_lab.control_plane.api:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    environment:
+      FLEET_DB_FILE: /app/data/fleet.sqlite
+      SYNC_SHARED_TOKEN: demo-local-p07-only
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/fleet-control:/app/data
+    ports:
+    - 127.0.0.1:8003:8000
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',
+        timeout=3).close()
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+  fleet-edge-1:
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.fleet.agent
+    environment:
+      FLEET_URL: http://control-plane:8000
+      EDGE_NODE_ID: EDGE-001
+      AGENT_STATE_FILE: /app/data/state.json
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/fleet-edge-1:/app/data
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+  fleet-edge-2:
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.fleet.agent
+    environment:
+      FLEET_URL: http://control-plane:8000
+      EDGE_NODE_ID: EDGE-002
+      AGENT_STATE_FILE: /app/data/state.json
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/fleet-edge-2:/app/data
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+  fleet-edge-3:
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.fleet.agent
+    environment:
+      FLEET_URL: http://control-plane:8000
+      EDGE_NODE_ID: EDGE-003
+      AGENT_STATE_FILE: /app/data/state.json
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/fleet-edge-3:/app/data
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+  sync-edge:
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.sync.worker
+    environment:
+      FLEET_URL: http://control-plane:8000
+      SYNC_DB_FILE: /app/data/outbox.sqlite
+      SYNC_SHARED_TOKEN: demo-local-p07-only
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/sync-edge:/app/data
+    depends_on:
+      control-plane:
+        condition: service_healthy
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+  dashboard:
+    command:
+    - python
+    - -m
+    - uvicorn
+    - industrial_edge_lab.dashboard.app:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    environment:
+      DASH_FLEET_URL: http://control-plane:8000
+      DASH_EDGE_URL: http://edge-api:8000
+      DASH_OUTBOX_FILE: /app/sync/outbox.sqlite
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    volumes:
+    - ${LAB_RUNTIME_DIR:-./data/runtime}/sync-edge:/app/sync:ro
+    ports:
+    - 127.0.0.1:8008:8000
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    restart: unless-stopped
+    image: laboratoire-edge-ai:local
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',
+        timeout=3).close()
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    depends_on:
+      edge-api:
+        condition: service_healthy
+      control-plane:
+        condition: service_healthy
+      sync-edge:
+        condition: service_started
+  opcua-plc:
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.opcua.server
+    - --host
+    - 0.0.0.0
+    - --mode
+    - ${P10_FAULT_MODE:-overheat}
+    - --interval
+    - '2.0'
+    ports:
+    - 127.0.0.1:4840:4840
+    restart: unless-stopped
+    profiles:
+    - opcua
+    image: laboratoire-edge-ai:local
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}
+    environment:
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+  opcua-gateway:
+    command:
+    - python
+    - -m
+    - industrial_edge_lab.gateway.bridge
+    - --interval
+    - '2.5'
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: '1883'
+      P11_OPCUA_URL: opc.tcp://opcua-plc:4840/edge-ai-lab/p10/
+      LANGSMITH_TRACING: 'false'
+      LANGCHAIN_TRACING_V2: 'false'
+    depends_on:
+      broker:
+        condition: service_healthy
+      opcua-plc:
+        condition: service_started
+      edge:
+        condition: service_started
+    restart: unless-stopped
+    profiles:
+    - opcua
+    image: laboratoire-edge-ai:local
+    user: ${LOCAL_UID:-1000}:${LOCAL_GID:-1000}

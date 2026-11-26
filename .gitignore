@@ -1,0 +1,45 @@
+# Environnements et secrets locaux
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+*.pem
+*.key
+*.p12
+*.pfx
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+.spyproject/
+.spyderproject/
+.idea/
+.vscode/
+logs/
+reports/
+dist/
+build/
+# Les données d'exécution ne sont pas publiées ; modèle synthétique versionné.
+data/*
+!data/.gitkeep
+!data/ml/
+data/ml/*
+!data/ml/model-p05.json
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+*.jsonl
+# Bibliothèque tierce en attente de vérification des notices.
+vendor/
+portal/assets/mermaid.min.js
+/docs/private/
+
+# Inventaire généré par le handoff ; données de travail privées.
+/tree.txt
+/handoff/

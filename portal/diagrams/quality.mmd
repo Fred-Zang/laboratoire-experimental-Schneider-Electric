@@ -1,0 +1,23 @@
+flowchart TD
+ A[Commit / Pull Request] --> B[GitHub Actions : workflow fourni]
+ B --> C[Ruff : lint et format]
+ B --> D[Pytest : comportement]
+ B --> E[Mypy : socle commun]
+ D --> F[Benchmark LangGraph]
+ C --> G[Build Docker unique]
+ E --> G
+ F --> G
+ G --> H[Recette MQTT]
+ H --> I[Recette OPC UA]
+ I --> J[Rapports de recette]
+ J -.-> K[GHCR et CD à explorer]
+
+ class A,B,C,D,E,G,H,I,J built;
+ class F ai;
+ class K future;
+
+classDef built fill:#17352c,stroke:#55be95,color:#dff5ec,stroke-width:1.6px,rx:10,ry:10;
+classDef transport fill:#162c40,stroke:#5f8fc0,color:#e0efff,stroke-width:1.6px,rx:10,ry:10;
+classDef ai fill:#30233f,stroke:#ad88dd,color:#f0e5ff,stroke-width:1.6px,rx:10,ry:10;
+classDef caution fill:#3a2d17,stroke:#d59a45,color:#ffe7bf,stroke-width:1.6px,rx:10,ry:10;
+classDef future fill:#263341,stroke:#8294a8,color:#d6e2ee,stroke-width:1.6px,rx:10,ry:10,stroke-dasharray:5 4;

@@ -1,0 +1,17 @@
+flowchart TD
+ A[5 scénarios synthétiques] --> B[Baseline 4 sur 5]
+ B --> C[Correction des contradictions]
+ C --> D[Mêmes contrats : 5 sur 5]
+ D --> E[Tests de non-régression]
+ E -.-> F[Dataset élargi et LangSmith distant]
+
+ class A,E,D built;
+ class C ai;
+ class B caution;
+ class F future;
+
+classDef built fill:#17352c,stroke:#55be95,color:#dff5ec,stroke-width:1.6px,rx:10,ry:10;
+classDef transport fill:#162c40,stroke:#5f8fc0,color:#e0efff,stroke-width:1.6px,rx:10,ry:10;
+classDef ai fill:#30233f,stroke:#ad88dd,color:#f0e5ff,stroke-width:1.6px,rx:10,ry:10;
+classDef caution fill:#3a2d17,stroke:#d59a45,color:#ffe7bf,stroke-width:1.6px,rx:10,ry:10;
+classDef future fill:#263341,stroke:#8294a8,color:#d6e2ee,stroke-width:1.6px,rx:10,ry:10,stroke-dasharray:5 4;

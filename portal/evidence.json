@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-26",
+  "unit_tests": 118,
+  "checks_passed": 22,
+  "checks_total": 22,
+  "e2e_passed": 2,
+  "benchmark": {
+    "before": 4,
+    "after": 5,
+    "total": 5,
+    "engine": "LangGraph",
+    "dataset": "5 scénarios synthétiques",
+    "remote_langsmith": "not_run"
+  },
+  "coverage": {
+    "percent": 66,
+    "stage": "R03",
+    "rounded": true
+  },
+  "scenarios": {
+    "mqtt": {
+      "events": 9,
+      "machines": 3,
+      "fleet_nodes": 3,
+      "dashboard": "ok",
+      "actions_enabled": false,
+      "model_version": "ml-v0.5.0"
+    },
+    "opcua": {
+      "events": 6,
+      "machines": 3,
+      "fleet_nodes": 3,
+      "dashboard": "ok",
+      "actions_enabled": false,
+      "model_version": "ml-v0.5.0"
+    }
+  },
+  "final_recipe": {
+    "stage": "R06",
+    "date": "2026-11-26",
+    "tests_passed": 129,
+    "checks_passed": 12,
+    "checks_total": 12,
+    "coverage_percent_rounded": 66,
+    "mypy_files": 44,
+    "mypy_errors": 0,
+    "bandit_medium_high": 0,
+    "bandit_low": 1,
+    "pip_audit": "no_known_vulnerabilities_reported",
+    "github_ci": "not_run",
+    "github_pages": "not_deployed",
+    "license_review": "pending"
+  }
+}

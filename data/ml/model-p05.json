@@ -1,0 +1,22 @@
+{
+  "format": "safe-json-v1",
+  "metrics": {
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tn": 23,
+    "tp": 37
+  },
+  "model": {
+    "features": [
+      "temperature_c",
+      "vibration_mm_s"
+    ],
+    "schema": 1,
+    "temperature_cut": 80.0,
+    "version": "ml-v0.5.0",
+    "vibration_cut": 4.0
+  },
+  "sha256": "4704aafcb154f30dcdfbec0602d134abad95597531c114c185ce27cbc2e7a157"
+}
