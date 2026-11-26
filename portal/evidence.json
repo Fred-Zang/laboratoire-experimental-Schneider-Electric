@@ -47,8 +47,24 @@
     "bandit_medium_high": 0,
     "bandit_low": 1,
     "pip_audit": "no_known_vulnerabilities_reported",
-    "github_ci": "not_run",
-    "github_pages": "not_deployed",
+    "github_ci": "passed",
+    "github_pages": "deployed",
     "license_review": "pending"
+  },
+  "public_delivery": {
+    "reference_commit": "04a8f73",
+    "date": "2026-11-26",
+    "ci": {
+      "status": "passed",
+      "duration_seconds": 135
+    },
+    "pages": {
+      "initial_status": "failed",
+      "manual_run_status": "passed",
+      "duration_seconds": 30,
+      "public_browser_review": "passed_by_author",
+      "url": "https://fred-zang.github.io/laboratoire-experimental-Schneider-Electric/"
+    },
+    "scope": "initial public commit; subsequent revisions require their own validation"
   }
 }

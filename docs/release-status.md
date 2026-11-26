@@ -20,6 +20,14 @@ La synthèse publique des résultats R04 et R06 est dans [portal/evidence.json](
 - Benchmark LangGraph local : 5/5 ; les deux profils Docker ont de nouveau passé la recette.
 - Audit de confidentialité : aucune correspondance aux signatures et chemins recherchés. Ce contrôle n'est pas exhaustif.
 
-## Avant publication et industrialisation
+## Publication publique — 26 novembre 2026
 
-Finaliser la revue des licences et contrôler les fichiers effectivement indexés ; vérifier la CI distante et la publication GitHub Pages. Le workflow de CI existe, mais son exécution sur GitHub n'a pas encore été attestée. GHCR, CD réelle, LLM, GPU et Computer Vision restent hors périmètre validé. Le broker MQTT anonyme et les identifiants de démonstration sont réservés au laboratoire local.
+- Premier commit public indépendant : `04a8f73`, 136 fichiers, licence MIT.
+- CI GitHub réussie en 2 min 15 s ; première publication Pages échouée avant activation, puis réussie en 30 s après relance manuelle.
+- Affichage public confirmé par le porteur du projet : https://fred-zang.github.io/laboratoire-experimental-Schneider-Electric/
+- Les preuves concernent ce commit de référence ; toute nouvelle modification doit passer ses propres contrôles.
+- Tag et release GitHub à créer après validation du dernier commit documentaire.
+
+## Limites et industrialisation
+
+Revue exhaustive des droits et licences tierces à finaliser. GHCR, CD applicative, LLM, GPU et Computer Vision restent hors périmètre validé. MQTT anonyme et identifiants de démonstration sont réservés au laboratoire local.

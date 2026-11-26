@@ -1,58 +1,62 @@
 # Laboratoire expérimental Edge AI — Schneider Electric
 
-**Explorer, concevoir, expérimenter, valider.**
+[![CI](https://github.com/Fred-Zang/laboratoire-experimental-Schneider-Electric/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fred-Zang/laboratoire-experimental-Schneider-Electric/actions/workflows/ci.yml)
+[![Portail](https://github.com/Fred-Zang/laboratoire-experimental-Schneider-Electric/actions/workflows/pages.yml/badge.svg?branch=main)](https://fred-zang.github.io/laboratoire-experimental-Schneider-Electric/)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-2ea44f)](LICENSE)
 
-Prototype personnel indépendant, non affilié à Schneider Electric. Ce laboratoire étudie les architectures logicielles Edge AI industrielles, depuis l'acquisition de données synthétiques jusqu'au diagnostic supervisé. Aucun équipement industriel réel, aucune commande OT.
+**De la donnée industrielle au diagnostic supervisé, au plus près des équipements.**
 
-## Découvrir le projet
+Projet personnel indépendant, sans affiliation à Schneider Electric. Toutes les mesures sont synthétiques ; aucune commande industrielle réelle n’est exécutée.
 
-- **Portail interactif** : [portal/index.html](portal/index.html), ou `make serve` en local (http://127.0.0.1:8080/). Le site statique est prêt pour GitHub Pages ; son URL publique sera disponible après activation et déploiement.
-- [Architecture](docs/architecture.md) · [Software Engineering](docs/software-engineering.md) · [Agentic AI](docs/agentic-ai.md) · [Déploiement](docs/deployment.md) · [État de livraison](docs/release-status.md).
+## Découvrir le laboratoire
 
-## Recette finale R06 — 26 novembre 2026
+### [Ouvrir le portail interactif Edge AI](https://fred-zang.github.io/laboratoire-experimental-Schneider-Electric/)
 
-**129 tests réussis, 12/12 contrôles locaux, aucune erreur Mypy sur 44 fichiers sources.** Bandit : zéro alerte moyenne ou élevée (une faible) ; pip-audit : aucune vulnérabilité connue signalée. Couverture globale : 66 %. CI distante, GitHub Pages et revue des licences restent à confirmer.
+Six diagrammes interactifs, résultats expérimentaux, matrice des technologies et glossaire. Le portail est autonome : aucune installation Python ni clé API n’est nécessaire pour le consulter.
 
-[Guide de maintenance et interfaces Python](docs/maintenance.md).
+## Résultats vérifiés
 
-## Résultats historiques R04 — 26 novembre 2026
-
-| Mesure | Résultat historique vérifié |
+| Indicateur | Recette locale R06 — 26 novembre 2026 |
 |---|---:|
-| Tests Python R04 | 118/118 |
-| Contrôles de recette R04 | 22/22 |
-| Scénarios Docker E2E | 2/2 (MQTT et OPC UA) |
-| Benchmark local LangGraph | 5/5, contre 4/5 initialement |
-| Couverture globale R03 (lignes et branches) | 66 % (arrondie) |
+| Tests Python | 129/129 |
+| Contrôles de recette | 12/12 |
+| Couverture lignes et branches | 65,74 % (66 % arrondis) |
+| Mypy | 0 erreur sur 44 fichiers |
+| Bandit | 0 alerte moyenne ou élevée ; 1 faible |
+| pip-audit | Aucune vulnérabilité connue signalée lors de la recette |
+| Docker E2E | 2/2 : MQTT et OPC UA |
+| Benchmark LangGraph | 5/5, contre 4/5 initialement |
 
-Ces chiffres sont issus des recettes locales, pas d'une qualification industrielle ni d'une CI distante. Voir [synthèse des preuves](portal/evidence.json). Les tests du portail font partie de la recette finale. LangSmith distant, CD, LLM génératif et GPU ne sont pas validés dans cette version.
+**Validation distante du premier commit public `04a8f73` :** CI réussie en 2 min 15 s ; GitHub Pages réussi en 30 s après activation et relance manuelle. Le portail a été ouvert et contrôlé visuellement. Les badges indiquent l’état des workflows sur `main`, pas une certification industrielle.
+
+[Historique des résultats](docs/release-status.md) · [Preuves JSON](portal/evidence.json) · [Exécutions GitHub Actions](https://github.com/Fred-Zang/laboratoire-experimental-Schneider-Electric/actions)
 
 ## Architecture
 
-```mermaid
-flowchart TD
-  A[Automate OPC UA simulé] --> B[Passerelle OPC UA vers MQTT]
-  C[Simulateur MQTT] --> D[Broker Mosquitto]
-  B --> D --> E[Python Edge : règles et ML CPU]
-  E --> F[(SQLite)] --> G[API REST] --> H[Dashboard]
-  subgraph Expérimentations complémentaires
-    I[Diagnostic LangGraph supervisé] --> J[Évaluation locale]
-    K[Control Plane local] <--> L[3 agents Edge virtuels]
-    M[Outbox / synchronisation] --> K
-  end
-```
+<p align="center"><img src="portal/diagrams/architecture.svg" alt="Deux sources industrielles simulées convergent vers le traitement Edge, le stockage et le dashboard" width="540"></p>
 
-Les deux sources de données industrielles sont testées séparément. Le diagnostic LangGraph est déclenché séparément, en mémoire, et ne constitue pas un agent LLM automatique abonné au broker. Les mises à jour OTA sont simulées.
+Les deux modes d’acquisition sont testés séparément. Le broker MQTT découple les producteurs et consommateurs ; Python valide les mesures et exécute un modèle ML léger sur CPU. SQLite conserve les données et FastAPI les expose au dashboard.
+
+### Diagnostic supervisé et gestion de flotte
+
+| Expérimentation | Fonctionnement |
+|---|---|
+| LangGraph | Graphe déterministe, abstention si les preuves sont insuffisantes, pause volontaire pour validation humaine. |
+| LangChain | Outil de consultation en lecture seule ; aucun LLM génératif nécessaire. |
+| Flotte Edge | Trois agents virtuels, Control Plane local, synchronisation et mises à jour OTA simulées. |
+
+<p align="center"><img src="portal/diagrams/agentic.svg" alt="Graphe du diagnostic supervisé" width="510"></p>
+
+Le diagnostic est déclenché séparément, en mémoire, et n’est pas automatiquement abonné au broker. Les six diagrammes complets sont disponibles dans le [portail interactif](https://fred-zang.github.io/laboratoire-experimental-Schneider-Electric/).
 
 ## Démarrage rapide (Linux)
 
-Prérequis : Git, Make, Python 3.12 recommandé (venv/pip), Docker avec Compose v2 et accès Internet pour installer les dépendances et construire les images. Les ports 1883, 4840, 8002, 8003, 8008 doivent être disponibles pour la recette.
-
-Depuis la racine du dépôt :
+Prérequis : Git, Make, Python 3.12 recommandé, venv/pip, Docker Compose v2 et accès Internet pour les dépendances et images. Ports 1883, 4840, 8002, 8003 et 8008 disponibles pour les recettes.
 
 ```bash
 make install
 make lint
+make types-all
 make test
 make benchmark
 ```
@@ -61,44 +65,45 @@ Choisir une seule source à la fois :
 
 ```bash
 make up          # simulation MQTT
-make demo        # attendre les données et vérifier les services
-make down        # arrêter tous les profils
+make demo        # vérifier les données et services
+make down        # arrêter les services
 ```
 
-Pour le scénario OPC UA :
-
 ```bash
-make up-opcua
+make up-opcua    # simulation OPC UA et passerelle MQTT
 make demo
 make down
 ```
 
-Le dashboard est accessible sur http://127.0.0.1:8008/ après démarrage ; API Edge sur http://127.0.0.1:8002/docs ; Control Plane sur http://127.0.0.1:8003/docs. `make install` installe également l'extra `opcua` pour les essais hors Docker.
+Dashboard : `http://127.0.0.1:8008/` ; API Edge : `http://127.0.0.1:8002/docs` ; Control Plane : `http://127.0.0.1:8003/docs` (après démarrage).
 
 ```bash
-make diagnostic-demo    # interruption et refus humain simulé
-make validate-delivery  # tests et recettes E2E isolées
-make portal             # vérification statique du site
-make serve              # portail seul, sur la boucle locale
+make diagnostic-demo
+make validate-delivery
+make portal
+make serve        # portail local : http://127.0.0.1:8080/
 ```
 
-Les recettes Docker construisent une image commune, utilisent des données vierges et arrêtent leurs propres conteneurs. `make down` ne supprime pas les données d'exécution ordinaires. Voir `make help` pour les autres commandes.
+Les recettes Docker utilisent des données vierges et arrêtent leurs propres conteneurs. `make down` ne supprime pas les données ordinaires. Voir `make help`.
 
-## Organisation
+## Documentation et maintenance
 
-| Dossier | Responsabilité |
+| Ressource | Contenu |
 |---|---|
-| `src/industrial_edge_lab/` | Sources Python modulaires |
-| `tests/` | Tests fonctionnels et contrats du portail |
-| `data/ml/` | Modèle synthétique de démonstration |
-| `infra/` | Configuration des services |
-| `scripts/` | Automatisation, recettes et export local |
-| `docs/` | Documentation et décisions d'architecture |
-| `portal/` | Site statique autonome, sources Mermaid et SVG |
-| `.github/workflows/` | CI et publication statique GitHub Pages |
+| [Architecture](docs/architecture.md) | Flux, composants et interfaces |
+| [Agentic AI](docs/agentic-ai.md) | Diagnostic, évaluation et limites |
+| [Software Engineering](docs/software-engineering.md) | Qualité, sécurité et tests |
+| [Déploiement](docs/deployment.md) | Services et recettes Docker |
+| [Maintenance](docs/maintenance.md) | Modules, interfaces et tests associés |
+| [Décisions architecturales](docs/decisions/) | 14 ADR |
+| [Publication](docs/publication.md) | Processus de livraison |
 
-## Limites et perspectives
+## Automatisation GitHub
 
-Le laboratoire explore une architecture, il ne qualifie pas un système industriel. MQTT anonyme, identifiants de démonstration, checkpointer mémoire, règles non calibrées, dépendances non verrouillées pour toutes les plateformes et audits de sécurité à approfondir. Une production exige notamment authentification, TLS, segmentation OT/IT, robustesse réseau, mesures de latence et ressources, tests sur données représentatives, déploiement signé et rollback réel. Computer Vision, GPU, LLM, Kubernetes et Terraform sont des pistes, non des fonctionnalités du prototype.
+Deux workflows distincts : `ci.yml` contrôle la qualité et l’intégration ; `pages.yml` valide puis publie uniquement `portal/`. La publication statique n’est pas un déploiement industriel des services Python. Aucun registre GHCR ni CD applicative n’est validé.
 
-Aucune clé API n'est nécessaire pour les démonstrations locales. Ne pas publier de secrets ni de données industrielles. Voir le [portail](portal/index.html) pour la matrice des technologies et les perspectives.
+## Limites et licence
+
+Prototype non qualifié pour la production : MQTT anonyme, identifiants de démonstration, état LangGraph en mémoire, modèle non calibré sur données réelles et dépendances non verrouillées pour toutes les plateformes. TLS, authentification, segmentation OT/IT, performance, déploiement signé et rollback réel restent à approfondir. GPU, Computer Vision, LLM génératif et LangSmith distant restent hors périmètre validé.
+
+Code original sous [licence MIT](LICENSE). Les composants tiers conservent leurs propres licences ; leur revue exhaustive reste à finaliser avant redistribution d’images ou de dépendances embarquées.
